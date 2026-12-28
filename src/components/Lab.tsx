@@ -36,8 +36,11 @@ function Retouch() {
       list.scrollLeft=x-(list.clientWidth-active.offsetWidth)/2;
   },[brand,index]);
   const [split, setSplit] = useState(initialSplit);
+  const [paired,setPaired] = useState(true);
   const item = series[index];
   const open = useViewer();
+  const zoom = (side:number) => open([item.before,item.after].map((key,i)=>({
+        key,alt:item.title,title:item.brand+" · "+(i?"После":"До")})),side);
   function show(next:number) {
     select((next+series.length)%series.length);
     setSplit(value=>value===0 || value===100 ? value : initialSplit);
@@ -68,8 +71,7 @@ function Retouch() {
       {brands.map(brand=><button key={brand} aria-pressed={brand===item.brand}
         onClick={()=>{setBrand(brand);show(0)}}>{brand}</button>)}
       {series.length>1 && <div className="pair-nav">
-      <button className="enlarge" aria-label="Увеличить фотографию" onClick={()=>open([item.before,item.after].map((key,i)=>({
-        key,alt:item.title,title:item.brand+" · "+(i?"После":"До")})),split>50?0:1)}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6M2 12v6h6m4 0h6v-6"/></svg></button>
+      <button className="enlarge" aria-label="Увеличить фотографию" onClick={()=>zoom(paired?1:split>50?0:1)}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6M2 12v6h6m4 0h6v-6"/></svg></button>
 
         <button onClick={()=>show(index-1)} aria-label="Предыдущая пара">←</button>
         <span aria-live="polite">{index+1} / {series.length}</span>
@@ -77,20 +79,25 @@ function Retouch() {
       </div>}
     </div>
     <div className="comparison-stage">
-    <div className="compare" key={item.before} style={{aspectRatio:String(item.ratio),width:"min(100%, "+(item.ratio*54)+"svh)"}}>
+    {paired ? <div className="compare pair-view">
+      <button onClick={()=>zoom(0)}><img src={img(item.before)} alt={item.title+" до ретуши"}/></button>
+      <button onClick={()=>zoom(1)}><img src={img(item.after)} alt={item.title+" после ретуши"}/></button>
+    </div> : <div className="compare" key={item.before} style={{aspectRatio:String(item.ratio),width:"min(100%, "+(item.ratio*54)+"svh)"}}>
       <img src={img(item.before)} alt={item.title+" до ретуши"}/>
       <img src={img(item.after)} alt={item.title+" после ретуши"} style={{clipPath:"inset(0 0 0 "+split+"%)"}}/>
       {split>0 && split<100 && <span className="divider" aria-hidden="true" style={{left:split+"%"}}/>}
       <input type="range" min="0" max="100" aria-label="Сравнить до и после ретуши. Вверх и вниз — ползунок, влево и вправо — фотографии"
         aria-valuetext={split+"% до ретуши"} value={split} onChange={e=>setSplit(+e.target.value)}/>
-    </div>
+    </div>}
     </div>
     <figcaption>
-      <button aria-pressed={split===100} onClick={()=>setSplit(100)}>До</button>
-      <button aria-pressed={split>0 && split<100} onClick={()=>setSplit(initialSplit)}>Сравнить</button>
-      <button className="result-switch" aria-pressed={split===0} onClick={()=>setSplit(0)}>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0Q9 7 16 8Q9 9 8 16Q7 9 0 8Q7 7 8 0"/></svg>После
+      <button onClick={()=>paired?zoom(0):setSplit(100)}>До</button>
+      <button className="layout-toggle" onClick={()=>{setPaired(!paired);setSplit(initialSplit)}}>
+        <svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+          {paired ? <path d="M9 0v16M1 8h16M4 5L1 8l3 3m10-6 3 3-3 3"/> : <path d="M1 2h6v12H1zM11 2h6v12h-6z"/>}
+        </svg>{paired?"Ползунок":"Рядом"}
       </button>
+      <button className="result-switch" onClick={()=>paired?zoom(1):setSplit(0)}>После</button>
     </figcaption>
     <div className="retouch-strip" ref={rail} aria-label="Фотографии серии">
       {series.map((pair,i)=><button key={pair.before} aria-label={pair.title} aria-pressed={i===index}

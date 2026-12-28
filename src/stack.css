@@ -366,21 +366,20 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
 .retouch .pair-nav button:last-child {text-align:right}
 .retouch .enlarge {display:grid;place-items:center;margin-right:.45em}
 #lab .retouch figcaption {
-  display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
-  max-width:none;padding:4px;margin:14px 0 10px;
-  border-radius:12px;background:#f1f1f1;font-weight:570;
+  display:flex;justify-content:space-between;align-items:center;
+  max-width:none;padding:0;margin:3px 0 13px;font-weight:540;
+  font-size:clamp(14px,1.15vw,20px);
 }
-#lab .retouch figcaption button {
-  display:flex;align-items:center;justify-content:center;gap:.32em;
-  border-radius:9px;min-height:38px;text-decoration:none;
+#lab .retouch figcaption button {text-align:left}
+#lab .retouch figcaption .layout-toggle {display:flex;align-items:center;gap:.45em}
+#lab .retouch figcaption .result-switch {text-align:right;font-weight:700}
+#lab .retouch figcaption button:hover {text-decoration:underline;text-underline-offset:.2em}
+#lab .pair-view {
+  width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(8px,1vw,20px);
 }
-.retouch figcaption button:hover {background:#e5e5e5}
-.retouch figcaption button[aria-pressed=true] {background:black;color:white}
-.retouch figcaption .result-switch {font-weight:680}
-.retouch figcaption .result-switch svg {color:#b86d00}
-.retouch figcaption .result-switch[aria-pressed=true],
-.retouch figcaption .result-switch:hover {background:#ffde52;color:black}
-.retouch figcaption .result-switch:is(:hover,[aria-pressed=true]) svg {color:inherit}
+#lab .retouch .pair-view button {display:block;aspect-ratio:1;width:100%;overflow:hidden}
+#lab .retouch .pair-view img {display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .retouch .series {flex-wrap:wrap;row-gap:0;margin-bottom:12px}
 .compare {position:relative;overflow:hidden;width:fit-content;max-width:100%;margin-inline:auto}
 .deck #lab .compare img {width:100%;height:100%;object-fit:contain;object-position:center}
@@ -400,14 +399,14 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
   #lab:has(button.row) div.row {order:3}
 }
 #lab-preview .retouch {width:100%;min-width:0}
-.comparison-stage {display:grid;place-items:center;min-height:min(54svh,54vw)}
+.comparison-stage {display:grid;place-items:center}
 .retouch-strip {display:flex;position:relative;overflow-x:auto;gap:7px;scrollbar-width:thin;padding-block:4px 8px}
 #lab .retouch-strip button {flex:0 0 clamp(46px,4vw,70px);aspect-ratio:1;overflow:hidden}
 .deck #lab .retouch-strip img {height:100%;object-fit:cover;object-position:center}
 .retouch-strip button[aria-pressed=true] {outline:2px solid;outline-offset:-2px;padding:4px}
 .retouch-strip button:focus-visible {outline-offset:-2px}
 @media(max-width:759px) {
-  .comparison-stage {min-height:min(54svh,90vw)}
+  #lab .retouch figcaption {margin-bottom:5px}
   .retouch-strip {margin-right:calc(var(--up-space) - var(--edge))}
 }
 @media(min-width:760px) {
