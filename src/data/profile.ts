@@ -1,4 +1,4 @@
-export const resumeUrl = "https://clck.ru/3XVter";
+export const resumeUrl = "https://disk.yandex.ru/i/iVkUhZeUdo5VmA";
 
 export const profile = {
   portrait: "IMG_4619",

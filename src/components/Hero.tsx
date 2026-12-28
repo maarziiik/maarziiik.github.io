@@ -1,7 +1,7 @@
 import { projects } from "../data/projects";
 import { BiographyBackground } from "./BiographyBackground";
 import { Gallery } from "./Gallery";
-import { profile, resumeUrl } from "../data/profile";
+import { profile } from "../data/profile";
 export function Hero() {
   const [first, ...last] = profile.name.split(" ");
   return (
@@ -15,10 +15,6 @@ export function Hero() {
         </div>
         <div className="pitch">
           <p>{profile.intro}</p>
-          <div className="quick">
-            <a href={profile.links[0][1]} target="_blank" rel="noopener noreferrer">Telegram<i className="out" /></a>
-            <a href={resumeUrl} target="_blank" rel="noopener noreferrer" data-resume="">Резюме<i className="out" /></a>
-          </div>
         </div>
         <a href={"#frame-"+(projects[0]?.id??"lab")} aria-label="К проектам">
           <svg
