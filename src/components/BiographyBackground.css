@@ -1,0 +1,86 @@
+main#top {
+  position: relative;
+  isolation: isolate;
+}
+.biography {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  overflow: clip;
+  color: #f1f1f1;
+  font: 560 1.12vw/1.03 var(--font);
+  letter-spacing: -0.038em;
+  display: grid;
+  grid-template-rows: 100%;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.bio-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 100%;
+  position: relative;
+  overflow: clip;
+}
+.bio-grid > div {
+  position: absolute;
+  grid-column: var(--column) / span var(--span);
+  inset: var(--offset) 0 auto;
+  padding-inline: 1.4vw;
+}
+.bio-grid .lead {
+  font-size: 1.63em;
+  line-height: 0.99;
+}
+.bio-grid .display,
+.bio-grid .date,
+.bio-grid .stack {
+  font-weight: 650;
+  letter-spacing: -0.054em;
+  line-height: 0.94;
+}
+.bio-grid .display,
+.bio-grid .date {
+  white-space: nowrap;
+}
+.bio-grid .display {
+  font-size: 5.2em;
+}
+.bio-grid .date {
+  font-size: 3.2em;
+}
+.bio-grid .stack {
+  font-size: 3.45em;
+  text-wrap: balance;
+}
+@media (max-width: 759px) {
+  .biography {
+    font-size: 2.45vw;
+
+  }
+  .bio-grid .wide-only {
+    display: none;
+  }
+  .bio-grid > div {
+    grid-column: var(--phone-column) / span var(--phone-span);
+    top: var(--phone-offset);
+    padding-inline: 2.4vw;
+  }
+  .bio-grid .display {
+    font-size: 3em;
+  }
+  .bio-grid .date {
+    font-size: 2.1em;
+  }
+  .bio-grid .stack {
+    font-size: 2.35em;
+  }
+  .bio-grid .lead {
+    font-size: 1.24em;
+  }
+}
+
+#about { position: relative; }
+#about .biography { inset: 32px 0; }
+.hero .biography { top: calc(var(--bar) + clamp(18px, 3svh, 42px)); bottom: 18px; }

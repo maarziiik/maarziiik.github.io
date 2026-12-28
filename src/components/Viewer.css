@@ -1,0 +1,40 @@
+html:has(.viewer) {overflow:hidden}
+.viewer {
+ position:fixed;inset:0;z-index:1000;
+ background:rgb(240 240 240 / 72%);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ grid-template-columns:minmax(0,1fr);
+ padding:max(8px,env(safe-area-inset-top)) var(--edge) max(8px,env(safe-area-inset-bottom));
+ animation:glass-in .22s ease-out;
+}
+.viewer.closing {animation:glass-out .19s ease-in both}
+.viewer img {place-self:center;max-width:100%;max-height:100%;object-fit:contain;animation:glass-in .18s ease-out}
+.viewer-head,.viewer-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.viewer-controls {justify-content:center;min-height:48px}
+.viewer button {pointer-events:auto;font-size:32px;min-width:52px;min-height:48px}
+@keyframes glass-in {from{opacity:0}to{opacity:1}}
+@keyframes glass-out {from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.viewer,.viewer.closing,.viewer img{animation:none}}
+
+.viewer-head span,.viewer button {background:rgb(254 254 254 / 90%)}
+.viewer-head span {padding:8px 12px}
+.viewer button {border-radius:50%;width:48px;min-width:48px;flex-shrink:0}
+/* Blur the page itself, even in WebKit without accelerated backdrop filters.
+   Keep the fixed header in the viewport and both portals outside the blur. */
+main > :is(header,.detail,.deck,#about,footer) {
+  transition:filter .19s ease;
+}
+body:has(.viewer:not(.closing)) main > :is(header,.backtop,.detail,.deck,#about,footer) {
+  filter:blur(7px);
+}
+.viewer {--hit:clamp(60px,5.6vw,88px);--gutter:clamp(10px,2vw,40px);padding-inline:var(--gutter);grid-template-rows:var(--hit) minmax(0,1fr) var(--hit)}
+.viewer-head,.viewer-controls {z-index:1}
+.viewer-controls {position:absolute;inset:50% var(--gutter) auto;transform:translateY(-50%);justify-content:space-between}
+.viewer button {display:grid;place-items:center;min-width:var(--hit);height:var(--hit);font-size:36px;line-height:1;touch-action:manipulation}
+.viewer button:is(:hover,:focus-visible) {background:#111;color:#fff}
+.viewer img {max-width:calc(100% - 2 * var(--hit) - 24px)}
+@media(max-width:700px) {
+  .viewer {--hit:52px}
+  .viewer-controls {top:auto;bottom:max(8px,env(safe-area-inset-bottom));transform:none}
+  .viewer img {max-width:100%}
+}
