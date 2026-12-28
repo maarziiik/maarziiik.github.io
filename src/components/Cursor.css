@@ -99,3 +99,11 @@
 body:has(.viewer) .cursor .insect {width:38px}
 body:has(.viewer) .flight {animation:none}
 
+
+/* A native cursor keeps the hotspot on the comparison handle without inertia. */
+html body #lab .retouch, html body #lab .retouch *,
+html:has(#root) body .viewer:has(.retouch-photo),html:has(#root) body .viewer:has(.retouch-photo) * {
+  /* 11 × 15 cells, pixel-snapped steps. The click lands on the black tip. */
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='37' viewBox='0 0 11 15' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H8v1h1v2H7v1H5v-2H4v-2H3v1H2v1H0Z'/%3E%3Cpath fill='black' d='M1 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v2h1v1H6v-1H5v-2H4V9H3v1H2v1H1Z'/%3E%3C/svg%3E") 3 3, default!important;
+}
+body:has(.retouch:hover,.retouch input:active,.viewer .retouch-photo) > .cursor {opacity:0}

@@ -14,7 +14,21 @@ export function ViewerProvider({children}:{children:ReactNode}) {
   const [closing, close] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const touch = useRef<number|null>(null);
-  const current = album[index];
+  const [shown, display] = useState(0);
+  const current = album[shown];
+  // Keep the current frame and caption together until the requested photo is ready.
+  useLayoutEffect(()=>{
+    if (!album.length || closing || index===shown) return;
+    let cancelled=false;
+    const next=new Image();
+    next.src=img(album[index].key);
+    next.decode().then(()=>{
+      if (!cancelled) display(index);
+    }).catch(()=>{
+      if (!cancelled) select(shown);
+    });
+    return ()=>{cancelled=true};
+  },[album,index,shown,closing]);
   const move = (n:number) => select(i => (i+n+album.length)%album.length);
   useLayoutEffect(()=>{
     if (!album.length) return;
@@ -44,7 +58,7 @@ export function ViewerProvider({children}:{children:ReactNode}) {
     const timer = setTimeout(()=>{setAlbum([]);close(false)},matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 190);
     return ()=>clearTimeout(timer);
   },[closing]);
-  return <Viewer.Provider value={(items,n)=>{select(n);setAlbum(items)}}>
+  return <Viewer.Provider value={(items,n)=>{select(n);display(n);setAlbum(items)}}>
     {children}
     {current && createPortal(
       <div ref={panel} className={"viewer"+(closing?" closing":"")} role="dialog" aria-modal="true" aria-label="Просмотр работ"
@@ -63,9 +77,9 @@ export function ViewerProvider({children}:{children:ReactNode}) {
             buttons[(buttons.indexOf(document.activeElement as HTMLButtonElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
           }
         }}>
-        <div className="viewer-head"><span aria-live="polite">{typeset(current.title)} · {index+1} / {album.length}</span>
+        <div className="viewer-head"><span aria-live="polite">{typeset(current.title)} · {shown+1} / {album.length}</span>
           <button aria-label="Закрыть" onClick={()=>close(true)}>×</button></div>
-        <img key={current.key} src={img(current.key)} alt={current.alt}/>
+        <img className={current.key.startsWith("retouch-") ? "retouch-photo" : undefined} src={img(current.key)} alt={current.alt}/>
         <div className="viewer-controls">{album.length>1 && <>
           <button aria-label="Предыдущий макет" onClick={()=>move(-1)}>←</button>
           <button aria-label="Следующий макет" onClick={()=>move(1)}>→</button>

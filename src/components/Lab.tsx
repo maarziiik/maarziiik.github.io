@@ -1,4 +1,4 @@
-import { lab, type Study } from "../data/lab";
+import { lab, labSections, type Study } from "../data/lab";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useViewer } from "./Viewer";
 import { NotaPreview } from "./Nota";
@@ -16,15 +16,93 @@ export function Studies() {
   );
 }
 
-function Experiment({item}:{item:Study}) {
+type Pair = Extract<Study,{kind:"retouch"}>;
+const pairs = lab.filter((item):item is Pair => item.approved && item.kind==="retouch");
+const brands = [...new Set(pairs.map(item=>item.brand))];
+const others = lab.filter((item):item is Exclude<Study,Pair>=>item.approved && item.kind!=="retouch");
+const initialSplit = 40;
+
+function Retouch() {
+  const [brand, setBrand] = useState(brands[0]);
+  const series = pairs.filter(pair=>pair.brand===brand);
+  const [index, select] = useState(0);
+  const rail = useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const list=rail.current!;
+    const active=list.children[index] as HTMLElement;
+    const x=active.offsetLeft;
+    if(index===0) list.scrollLeft=0;
+    else if(x<list.scrollLeft || x+active.offsetWidth>list.scrollLeft+list.clientWidth)
+      list.scrollLeft=x-(list.clientWidth-active.offsetWidth)/2;
+  },[brand,index]);
+  const [split, setSplit] = useState(initialSplit);
+  const item = series[index];
+  const open = useViewer();
+  function show(next:number) {
+    select((next+series.length)%series.length);
+    setSplit(value=>value===0 || value===100 ? value : initialSplit);
+  }
+  useLayoutEffect(()=>{
+    function navigate(event:KeyboardEvent) {
+      if(event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if(event.key!=="ArrowLeft" && event.key!=="ArrowRight") return;
+      const figure=rail.current?.closest("figure");
+      if(!figure || document.querySelector(".viewer,header [aria-expanded=true]")) return;
+      const target=event.target;
+      if(target instanceof HTMLElement && (target.isContentEditable ||
+        (target.matches("input,textarea,select,video,button,a") && !figure.contains(target) && target.matches(":focus-visible")))) return;
+      // A sticky panel can still be in the viewport behind the next section.
+      const photo=figure.querySelector(".compare")!;
+      const box=photo.getBoundingClientRect();
+      if(!photo.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2))) return;
+      event.preventDefault();
+      const direction=event.key==="ArrowRight"?1:-1;
+      select(current=>(current+direction+series.length)%series.length);
+      setSplit(value=>value===0 || value===100 ? value : initialSplit);
+    }
+    window.addEventListener("keydown",navigate);
+    return ()=>window.removeEventListener("keydown",navigate);
+  },[series.length]);
+  return <figure className="retouch" aria-keyshortcuts="ArrowLeft ArrowRight">
+    <div className="series">
+      {brands.map(brand=><button key={brand} aria-pressed={brand===item.brand}
+        onClick={()=>{setBrand(brand);show(0)}}>{brand}</button>)}
+      {series.length>1 && <div className="pair-nav">
+      <button className="enlarge" aria-label="Увеличить фотографию" onClick={()=>open([item.before,item.after].map((key,i)=>({
+        key,alt:item.title,title:item.brand+" · "+(i?"После":"До")})),split>50?0:1)}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6M2 12v6h6m4 0h6v-6"/></svg></button>
+
+        <button onClick={()=>show(index-1)} aria-label="Предыдущая пара">←</button>
+        <span aria-live="polite">{index+1} / {series.length}</span>
+        <button onClick={()=>show(index+1)} aria-label="Следующая пара">→</button>
+      </div>}
+    </div>
+    <div className="comparison-stage">
+    <div className="compare" key={item.before} style={{aspectRatio:String(item.ratio),width:"min(100%, "+(item.ratio*54)+"svh)"}}>
+      <img src={img(item.before)} alt={item.title+" до ретуши"}/>
+      <img src={img(item.after)} alt={item.title+" после ретуши"} style={{clipPath:"inset(0 0 0 "+split+"%)"}}/>
+      {split>0 && split<100 && <span className="divider" aria-hidden="true" style={{left:split+"%"}}/>}
+      <input type="range" min="0" max="100" aria-label="Сравнить до и после ретуши. Вверх и вниз — ползунок, влево и вправо — фотографии"
+        aria-valuetext={split+"% до ретуши"} value={split} onChange={e=>setSplit(+e.target.value)}/>
+    </div>
+    </div>
+    <figcaption>
+      <button aria-pressed={split===100} onClick={()=>setSplit(100)}>До</button>
+      <button aria-pressed={split>0 && split<100} onClick={()=>setSplit(initialSplit)}>Сравнить</button>
+      <button className="result-switch" aria-pressed={split===0} onClick={()=>setSplit(0)}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0Q9 7 16 8Q9 9 8 16Q7 9 0 8Q7 7 8 0"/></svg>После
+      </button>
+    </figcaption>
+    <div className="retouch-strip" ref={rail} aria-label="Фотографии серии">
+      {series.map((pair,i)=><button key={pair.before} aria-label={pair.title} aria-pressed={i===index}
+        onClick={()=>show(i)}><img loading={location.protocol==="file:"?"eager":"lazy"} alt="" src={img(pair.after+"-thumb")}/></button>)}
+    </div>
+  </figure>
+}
+
+function Experiment({item}:{item:Exclude<Study,Pair>}) {
   const open=useViewer();
-  const [split,setSplit]=useState(50);
   return <figure>
-    {item.kind==="retouch" ? <div className="compare">
-      <img src={img(item.before)} alt="До ретуши"/>
-      <img src={img(item.after)} alt="После ретуши" style={{clipPath:"inset(0 0 0 "+split+"%)"}}/>
-      <input type="range" aria-label="Сравнить до и после" value={split} onChange={e=>setSplit(+e.target.value)}/>
-    </div> : item.kind==="motion" ? <video muted playsInline controls preload="metadata"
+    {item.kind==="motion" ? <video muted playsInline controls preload="metadata"
       src={media(item.file)}
       onPointerEnter={e=>{if(e.pointerType==="mouse"&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
         e.currentTarget.muted=true;void e.currentTarget.play().catch(()=>{});
@@ -36,7 +114,12 @@ function Experiment({item}:{item:Study}) {
     <figcaption>{item.title}</figcaption>
   </figure>
 }
-export function Lab() {
+export function Lab({page}:{page:{hash:string}}) {
+  const [retouch, setRetouch] = useState(pairs.length>0);
+  useLayoutEffect(()=>{
+    if(page.hash==="#lab-retouch" || page.hash==="#lab-concepts")
+      setRetouch(page.hash==="#lab-retouch");
+  },[page]);
   const panel = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const node = panel.current!;
@@ -49,11 +132,17 @@ export function Lab() {
     <section id="lab" ref={panel}>
       <h2>Дизайн-лаборатория</h2>
       <div className="lab-copy"><p><strong>Творческие эксперименты за пределами коммерческих проектов</strong></p><p>Исследую визуальные приёмы, экспериментирую с нейросетями, ретушью, анимацией и графикой. Осваиваю новые инструменты и форматы, которые затем применяю в коммерческих задачах</p></div>
-      <div className="experiments">
-        {lab.filter(item=>item.approved).map(item=><Experiment key={item.title} item={item}/>)}
+      <div className="experiments" id="lab-preview">
+        {retouch ? <Retouch/> : others.map(item=><Experiment key={item.title} item={item}/>)}
       </div>
-      {["Ретушь и цветокоррекция","AI-фотография","Motion Design","Типографические эксперименты","Самостоятельные концепты"].map(x=>
-        <div className="row" key={x}>{x}</div>)}
+      {labSections.map(({label:x,id})=> pairs.length && id ?
+        <button key={x} className="row" aria-controls="lab-preview" aria-pressed={retouch===(id==="lab-retouch")}
+          onClick={()=>{
+            setRetouch(id==="lab-retouch");
+            if(!matchMedia("(min-width:760px) and (min-height:540px)").matches)
+              document.getElementById("lab-preview")?.scrollIntoView({block:"start"});
+          }}>{x}<span aria-hidden="true">{retouch===(id==="lab-retouch")?"●":<i className="out"/>}</span></button>
+        : <div className="row" key={x}>{x}</div>)}
     </section>
   );
 }

@@ -8,7 +8,7 @@ html:has(.viewer) {overflow:hidden}
  animation:glass-in .22s ease-out;
 }
 .viewer.closing {animation:glass-out .19s ease-in both}
-.viewer img {place-self:center;max-width:100%;max-height:100%;object-fit:contain;animation:glass-in .18s ease-out}
+.viewer img {place-self:center;max-width:100%;max-height:100%;object-fit:contain}
 .viewer-head,.viewer-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
 .viewer-controls {justify-content:center;min-height:48px}
 .viewer button {pointer-events:auto;font-size:32px;min-width:52px;min-height:48px}
@@ -38,3 +38,4 @@ body:has(.viewer:not(.closing)) main > :is(header,.backtop,.detail,.deck,#about,
   .viewer-controls {top:auto;bottom:max(8px,env(safe-area-inset-bottom));transform:none}
   .viewer img {max-width:100%}
 }
+.viewer .retouch-photo {background-color:#fff}

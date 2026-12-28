@@ -156,6 +156,13 @@ export function Cursor() {
         [side>0?after:left,midY],[midX,y+h+gap],[midX,y-gap-lh],
         [side>0?left:after,midY],
       ];
+      // Near a lab row the neighbouring rows are occupied too. Try the
+      // white gutter before placing a caption on top of a section name.
+      const row = subject?.closest("#lab .row");
+      if (row) {
+        const edge = row.getBoundingClientRect().right + gap;
+        options.unshift([Math.max(edge,after),midY]);
+      }
       const blocks=Array.from(visible,n=>n.getBoundingClientRect());
       const rect=subject?.getBoundingClientRect();
       let target="", best=Infinity;

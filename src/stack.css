@@ -28,8 +28,8 @@
   .deck .info,.deck .extra {animation:none;position:static}
   .deck .frame>section:not(.hero) {
     background:var(--paper);margin:0;
-    min-height:calc(var(--bar) + 2 * var(--work-inset) + var(--work-height));
-    padding:calc(var(--bar) + var(--work-inset)) var(--edge) var(--work-inset);
+    min-height:calc(var(--bar) + (1 + var(--bottom-factor)) * var(--work-inset) + var(--work-height));
+    padding:calc(var(--bar) + var(--work-inset)) var(--edge) calc(var(--work-inset) * var(--bottom-factor));
     align-content:start;
     grid-template-columns:var(--project-columns);
     justify-content:space-between;
@@ -300,12 +300,6 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
 #lab .lab-copy p {font-size:clamp(16px,1.26vw,23px);margin:0 0 1em;text-wrap:pretty}
 .deck #lab .experiments {grid-row-end:8}
 .experiments video,.compare {width:100%}
-.compare {position:relative}
-.compare img+img {position:absolute;inset:0;height:100%;object-fit:contain}
-.compare input {position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;background:transparent}
-.compare input::-webkit-slider-thumb {appearance:none;height:100vh;width:4px;background:white;box-shadow:0 0 0 1px #0006}
-.compare input::-moz-range-thumb {height:100vh;width:4px;background:white}
-.compare {overflow:hidden}
 .case.detail .case-summary {margin-top:1.75em}
 .case.detail .case-copy,.case.detail .case-result {display:flex;flex-direction:column;gap:.8em}
 .case.detail .case-summary h3 {margin:0;font-size:clamp(19px,1.52vw,30px);letter-spacing:-.055em}
@@ -358,3 +352,103 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
 }
 
 .case.detail button.piece {text-align:left;width:100%}
+
+#lab button.row {width:100%;text-align:left}
+#lab button.row span {font-size:.8em}
+#lab-preview {scroll-margin-top:var(--bar)}
+#lab-preview:has(.retouch) {display:block;min-width:0}
+#lab .retouch button {width:auto;min-height:44px;min-width:42px}
+#lab .retouch button:hover {transform:none;filter:none}
+.retouch :is(.series,figcaption,.pair-nav) {display:flex;align-items:center;gap:1em}
+.retouch .pair-nav {margin-left:auto;gap:.2em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.retouch .pair-nav button {font-size:1.35em}
+.retouch .series [aria-pressed=true] {text-decoration:underline;text-underline-offset:.2em}
+.retouch .pair-nav button:last-child {text-align:right}
+.retouch .enlarge {display:grid;place-items:center;margin-right:.45em}
+#lab .retouch figcaption {
+  display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
+  max-width:none;padding:4px;margin:14px 0 10px;
+  border-radius:12px;background:#f1f1f1;font-weight:570;
+}
+#lab .retouch figcaption button {
+  display:flex;align-items:center;justify-content:center;gap:.32em;
+  border-radius:9px;min-height:38px;text-decoration:none;
+}
+.retouch figcaption button:hover {background:#e5e5e5}
+.retouch figcaption button[aria-pressed=true] {background:black;color:white}
+.retouch figcaption .result-switch {font-weight:680}
+.retouch figcaption .result-switch svg {color:#b86d00}
+.retouch figcaption .result-switch[aria-pressed=true],
+.retouch figcaption .result-switch:hover {background:#ffde52;color:black}
+.retouch figcaption .result-switch:is(:hover,[aria-pressed=true]) svg {color:inherit}
+.retouch .series {flex-wrap:wrap;row-gap:0;margin-bottom:12px}
+.compare {position:relative;overflow:hidden;width:fit-content;max-width:100%;margin-inline:auto}
+.deck #lab .compare img {width:100%;height:100%;object-fit:contain;object-position:center}
+.compare img+img,.compare input {position:absolute;inset:0}
+.compare input {width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.compare:focus-within {outline:2px solid #264aff;outline-offset:2px}
+.compare .divider {position:absolute;inset-block:0;width:2px;translate:-50% 0;background:white;box-shadow:0 0 2px #0007}
+.compare .divider::after {content:"↔";position:absolute;top:50%;left:50%;translate:-50% -50%;width:40px;height:40px;background:var(--paper);border:1px solid #0006;border-radius:50%;display:grid;place-items:center;font-size:22px}
+@media(max-width:500px){
+  .retouch .series {font-size:14px;column-gap:.7em}
+  #lab .retouch .pair-nav button {min-width:34px}
+}
+@media(max-width:759px),(max-height:539px) {
+  #lab:has(button.row) {display:flex;flex-direction:column}
+  #lab button.row {order:1}
+  #lab:has(button.row) #lab-preview {order:2}
+  #lab:has(button.row) div.row {order:3}
+}
+#lab-preview .retouch {width:100%;min-width:0}
+.comparison-stage {display:grid;place-items:center;min-height:min(54svh,54vw)}
+.retouch-strip {display:flex;position:relative;overflow-x:auto;gap:7px;scrollbar-width:thin;padding-block:4px 8px}
+#lab .retouch-strip button {flex:0 0 clamp(46px,4vw,70px);aspect-ratio:1;overflow:hidden}
+.deck #lab .retouch-strip img {height:100%;object-fit:cover;object-position:center}
+.retouch-strip button[aria-pressed=true] {outline:2px solid;outline-offset:-2px;padding:4px}
+.retouch-strip button:focus-visible {outline-offset:-2px}
+@media(max-width:759px) {
+  .comparison-stage {min-height:min(54svh,90vw)}
+  .retouch-strip {margin-right:calc(var(--up-space) - var(--edge))}
+}
+@media(min-width:760px) {
+  #lab #lab-preview .retouch {width:calc(100% - var(--arrow-size) - 16px)}
+}
+.retouch img {background-color:#fff}
+
+#lab {--block-space:1.416}
+@media(min-width:760px) and (min-height:540px) {
+  .deck .frame>#lab {--work-inset:calc(clamp(24px,3.54svh,50px) * var(--block-space))}
+}
+.lab-menu>button {display:flex;align-items:center;gap:.4em}
+.lab-menu i {display:block;width:1em;height:.72em;border-block:1.5px solid;position:relative}
+.lab-menu i::before {content:"";position:absolute;inset:50% 0 auto;border-top:1.5px solid;translate:0 -50%}
+#lab-links {width:max-content;max-width:calc(100vw - 2 * var(--edge));white-space:normal}
+#lab-links > * {display:flex;align-items:center;justify-content:space-between;gap:1em;min-height:44px}
+#lab-links > span {color:#727272}
+#lab-links small {font-size:.77em}
+@media(min-width:760px){
+  .lab-menu {position:relative}
+  #lab-links {top:100%}
+}
+@media(min-width:760px) and (max-width:1120px) {
+  header nav {gap:1.65vw}
+  header {font-size:clamp(13px,1.52vw,15px)}
+}
+@media(max-width:759px) {
+  .lab-menu>button span {display:none}
+  .lab-menu i {width:17px;height:13px}
+  .lab-menu>button {min-height:44px;padding-inline:3px}
+  #lab-links {font-size:16px;right:var(--edge);width:auto}
+  header nav {gap:1.8vw}
+  header {font-size:clamp(11px,3.08vw,16px)}
+}
+@media(max-width:370px) {
+  #lab .retouch .pair-nav button {min-width:28px}
+  .retouch .series {font-size:13px;column-gap:.45em}
+  .retouch .enlarge {margin:0}
+}
+@media(max-width:350px) {
+  header .brand {flex:none;white-space:nowrap}
+  header nav {gap:1vw}
+  .lab-menu>button {padding-inline:1px}
+}

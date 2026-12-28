@@ -61,7 +61,9 @@ function App() {
   useLayoutEffect(()=>{
     document.title=brand?brand.name+" — Дарья Кезик":homeTitle;
     const y=history.state?.y;
-    const anchor=!brand && document.getElementById(page.hash.slice(1));
+    const labLink=page.hash==="#lab-retouch" || page.hash==="#lab-concepts";
+    const anchor=!brand && document.getElementById(labLink ?
+      (matchMedia("(min-width:760px) and (min-height:540px)").matches?"frame-lab":"lab-preview") : page.hash.slice(1));
     const restore=()=>{
       if(y!=null)scrollTo({top:y,behavior:"instant"});
       else if(anchor)anchor.scrollIntoView({behavior:"instant"});
@@ -95,7 +97,7 @@ function App() {
             ))}
             </div>
             {!study.hidden && <div className="frame" id="frame-projects"><Studies /></div>}
-            <div className="frame" id="frame-lab"><Lab /></div>
+            <div className="frame" id="frame-lab"><Lab page={page} /></div>
           </div>
           <About />
         </>

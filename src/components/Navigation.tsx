@@ -1,3 +1,4 @@
+import { labSections } from "../data/lab";
 import { profile, resumeUrl } from "../data/profile";
 import { useEffect, useRef, useState } from "react";
 import { projects, nota } from "../data/projects";
@@ -31,6 +32,8 @@ export function Navigation({ detail }: { detail: boolean }) {
       window.removeEventListener("resize", queue);
     };
   }, []);
+  const [labOpen, showLab] = useState(false);
+  const labMenu = useRef<HTMLDivElement>(null);
   const [contacts, toggleContacts] = useState(false);
   const contactMenu = useRef<HTMLDivElement>(null);
   const [expanded, expand] = useState(false);
@@ -41,6 +44,7 @@ export function Navigation({ detail }: { detail: boolean }) {
   useEffect(() => {
     const id = setInterval(() => tick(new Date()), 1000);
     function close(e: Event) {
+      if (!labMenu.current?.contains(e.target as Node)) showLab(false);
       if (!contactMenu.current?.contains(e.target as Node)) toggleContacts(false);
       if (!menu.current?.contains(e.target as Node)) set(false);
     }
@@ -102,9 +106,24 @@ export function Navigation({ detail }: { detail: boolean }) {
                     {studies.map(item => <a key={item.id} href={"?project=" + item.id}>{item.name}<i className="out" /></a>)}
                   </div>}
                 </div>}
-                <a href={home + "#frame-lab"}>Дизайн-лаборатория ↓</a>
               </div>
             )}
+          </div>
+          <div className="lab-menu" ref={labMenu} onKeyDown={e=>{
+            if(e.key==="Escape") {
+              showLab(false);
+              labMenu.current?.querySelector("button")?.focus();
+            }
+          }}>
+            <button type="button" aria-label="Дизайн-лаборатория" aria-expanded={labOpen}
+              aria-controls={labOpen?"lab-links":undefined} onClick={()=>showLab(!labOpen)}>
+              <span>Дизайн-лаборатория</span><i aria-hidden="true"/>
+            </button>
+            {labOpen && <div className="menu" id="lab-links">
+              {labSections.map(({label,id})=>id ?
+                <a key={id} href={home+"#"+id} onClick={()=>showLab(false)}>{label}</a> :
+                <span key={label} aria-disabled="true">{label}<small>Скоро</small></span>)}
+            </div>}
           </div>
           <a href={home + "#about"}>Обо мне</a>
           <a href={resumeUrl} target="_blank" rel="noopener noreferrer" data-resume="">
