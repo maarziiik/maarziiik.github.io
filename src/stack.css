@@ -371,21 +371,35 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
   font-size:clamp(14px,1.15vw,20px);
 }
 #lab .retouch figcaption button {text-align:left}
-#lab .retouch figcaption .layout-toggle {display:flex;align-items:center;gap:.45em}
+#lab .retouch figcaption :is(.layout-toggle,.lens-toggle) {display:flex;align-items:center;gap:.45em}
 #lab .retouch figcaption .result-switch {text-align:right;font-weight:700}
 #lab .retouch figcaption button:hover {text-decoration:underline;text-underline-offset:.2em}
 #lab .pair-view {
   width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:var(--pair-gap);
 }
-#lab .retouch .pair-view button {display:block;aspect-ratio:var(--ratio);width:100%;overflow:hidden}
-#lab .retouch .pair-view img {display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+#lab .retouch .pair-view button {position:relative;display:block;aspect-ratio:1;width:100%;overflow:hidden}
+#lab .retouch .pair-view img {display:block;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+#lab .pair-view[data-lens=true] button {touch-action:none;user-select:none;-webkit-touch-callout:none}
+.pair-view .lens {
+  position:absolute;inset:0;pointer-events:none;
+  clip-path:circle(22% at var(--x,50%) var(--y,50%));
+}
+.pair-view .lens img {transform-origin:var(--x,50%) var(--y,50%);transform:scale(2)}
+.pair-view .lens::after {
+  content:"";position:absolute;left:var(--x,50%);top:var(--y,50%);translate:-50% -50%;
+  width:44%;height:44%;border-radius:50%;box-shadow:inset 0 0 0 2px white,inset 0 0 0 3px #0004;
+}
+#lab .lens-toggle[aria-pressed=true] {text-decoration:underline;text-underline-offset:.25em}
+@media(max-width:420px) {
+  #lab .retouch figcaption {gap:4px}
+}
 .retouch .series {flex-wrap:wrap;row-gap:0;margin-bottom:12px}
 .compare {position:relative;overflow:hidden;width:fit-content;max-width:100%;margin-inline:auto}
-.deck #lab .compare img {width:100%;height:100%;object-fit:contain;object-position:center}
+.deck #lab .compare:not(.pair-view) img {width:100%;height:100%;object-fit:contain;object-position:center}
 .compare img+img,.compare input {position:absolute;inset:0}
 .compare input {width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.compare:focus-within {outline:2px solid #264aff;outline-offset:2px}
+.compare:not(.pair-view):focus-within, .pair-view button:focus-visible {outline:2px solid #264aff;outline-offset:2px}
 .compare .divider {position:absolute;inset-block:0;width:2px;translate:-50% 0;background:white;box-shadow:0 0 2px #0007}
 .compare .divider::after {content:"↔";position:absolute;top:50%;left:50%;translate:-50% -50%;width:40px;height:40px;background:var(--paper);border:1px solid #0006;border-radius:50%;display:grid;place-items:center;font-size:22px}
 @media(max-width:500px){
@@ -421,7 +435,7 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
   .retouch .series {margin-bottom:7px}
   .comparison-stage {container-type:size}
   .compare:not(.pair-view) {width:min(100%,calc(100cqh * var(--ratio)))}
-  #lab .pair-view {width:min(100%,calc(200cqh * var(--ratio) + var(--pair-gap)))}
+  #lab .pair-view {width:min(100%,calc(200cqh + var(--pair-gap)))}
   .retouch-strip {margin-right:calc(var(--arrow-size) + 16px);padding-bottom:0;scrollbar-width:none}
   .retouch-strip::-webkit-scrollbar {display:none}
 }

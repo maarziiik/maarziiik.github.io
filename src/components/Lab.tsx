@@ -1,5 +1,5 @@
 import { lab, labSections, type Study } from "../data/lab";
-import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useLayoutEffect, useRef, useState } from "react";
 import { useViewer } from "./Viewer";
 import { NotaPreview } from "./Nota";
 import { img } from "../data/projects";
@@ -37,8 +37,18 @@ function Retouch() {
   },[brand,index]);
   const [split, setSplit] = useState(initialSplit);
   const [paired,setPaired] = useState(false);
+  const [lens,setLens] = useState(false);
   const item = series[index];
+  function inspect(e:PointerEvent<HTMLButtonElement>) {
+    if (!lens || !e.isPrimary) return;
+    const frame = e.currentTarget;
+    const rect = frame.getBoundingClientRect();
+    const percent = (n:number)=>Math.max(0,Math.min(100,n*100))+"%";
+    frame.parentElement!.style.setProperty("--x",percent((e.clientX-rect.left)/rect.width));
+    frame.parentElement!.style.setProperty("--y",percent((e.clientY-rect.top)/rect.height));
+  }
   useLayoutEffect(()=>{
+    setLens(false);
     setPaired(false);
     setSplit(initialSplit);
   },[item.before,item.after]);
@@ -81,9 +91,13 @@ function Retouch() {
       </div>}
     </div>
     <div className="comparison-stage" style={{"--ratio":item.ratio} as CSSProperties}>
-    {paired ? <div className="compare pair-view">
-      <button onClick={()=>zoom(0)}><img src={img(item.before)} alt={item.title+" до ретуши"}/></button>
-      <button onClick={()=>zoom(1)}><img src={img(item.after)} alt={item.title+" после ретуши"}/></button>
+    {paired ? <div className="compare pair-view" data-lens={lens}>
+      {[item.before,item.after].map((key,i)=>
+        <button key={key} onClick={e=>{if(!lens || e.detail===0) zoom(i)}}
+          onPointerDown={inspect} onPointerMove={inspect}>
+          <img draggable={false} src={img(key)} alt={item.title+(i?" после ретуши":" до ретуши")}/>
+          {lens && <span className="lens" aria-hidden="true"><img draggable={false} src={img(key)} alt=""/></span>}
+        </button>)}
     </div> : <div className="compare" key={item.before}>
       <img src={img(item.before)} alt={item.title+" до ретуши"}/>
       <img src={img(item.after)} alt={item.title+" после ретуши"} style={{clipPath:"inset(0 0 0 "+split+"%)"}}/>
@@ -94,11 +108,16 @@ function Retouch() {
     </div>
     <figcaption>
       <button onClick={()=>paired?zoom(0):setSplit(100)}>До</button>
-      <button className="layout-toggle" onClick={()=>{setPaired(!paired);setSplit(initialSplit)}}>
+      <button className="layout-toggle" onClick={()=>{setLens(false);setPaired(!paired);setSplit(initialSplit)}}>
         <svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
           {paired ? <path d="M9 0v16M1 8h16M4 5L1 8l3 3m10-6 3 3-3 3"/> : <path d="M1 2h6v12H1zM11 2h6v12h-6z"/>}
         </svg>{paired?"Ползунок":"Рядом"}
       </button>
+      {paired && <button className="lens-toggle" aria-pressed={lens} onClick={()=>setLens(!lens)}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <circle cx="6.5" cy="6.5" r="5"/><path d="M10 10l5 5M4 6.5h5"/>{!lens && <path d="M6.5 4v5"/>}
+        </svg>Лупа
+      </button>}
       <button className="result-switch" onClick={()=>paired?zoom(1):setSplit(0)}>После</button>
     </figcaption>
     <div className="retouch-strip" ref={rail} aria-label="Фотографии серии">
