@@ -376,9 +376,9 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
 #lab .retouch figcaption button:hover {text-decoration:underline;text-underline-offset:.2em}
 #lab .pair-view {
   width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:clamp(8px,1vw,20px);
+  gap:var(--pair-gap);
 }
-#lab .retouch .pair-view button {display:block;aspect-ratio:1;width:100%;overflow:hidden}
+#lab .retouch .pair-view button {display:block;aspect-ratio:var(--ratio);width:100%;overflow:hidden}
 #lab .retouch .pair-view img {display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .retouch .series {flex-wrap:wrap;row-gap:0;margin-bottom:12px}
 .compare {position:relative;overflow:hidden;width:fit-content;max-width:100%;margin-inline:auto}
@@ -399,7 +399,8 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
   #lab:has(button.row) div.row {order:3}
 }
 #lab-preview .retouch {width:100%;min-width:0}
-.comparison-stage {display:grid;place-items:center}
+.comparison-stage {display:grid;place-items:center;--pair-gap:clamp(8px,1vw,20px)}
+.compare:not(.pair-view) {aspect-ratio:var(--ratio);width:min(100%,calc(68svh * var(--ratio)))}
 .retouch-strip {display:flex;position:relative;overflow-x:auto;gap:7px;scrollbar-width:thin;padding-block:4px 8px}
 #lab .retouch-strip button {flex:0 0 clamp(46px,4vw,70px);aspect-ratio:1;overflow:hidden}
 .deck #lab .retouch-strip img {height:100%;object-fit:cover;object-position:center}
@@ -409,8 +410,20 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
   #lab .retouch figcaption {margin-bottom:5px}
   .retouch-strip {margin-right:calc(var(--up-space) - var(--edge))}
 }
-@media(min-width:760px) {
-  #lab #lab-preview .retouch {width:calc(100% - var(--arrow-size) - 16px)}
+@media(min-width:760px) and (min-height:540px) {
+  .deck #lab #lab-preview:has(.retouch) {align-self:stretch}
+  .deck #lab:has(.retouch) > .row:last-child {align-self:stretch}
+  #lab #lab-preview .retouch {
+    display:grid;grid-template-rows:auto minmax(min(44vw,56svh),1fr) auto auto;
+    grid-template-columns:minmax(0,1fr);height:100%;
+  }
+  #lab .retouch figcaption {margin:0 0 5px}
+  .retouch .series {margin-bottom:7px}
+  .comparison-stage {container-type:size}
+  .compare:not(.pair-view) {width:min(100%,calc(100cqh * var(--ratio)))}
+  #lab .pair-view {width:min(100%,calc(200cqh * var(--ratio) + var(--pair-gap)))}
+  .retouch-strip {margin-right:calc(var(--arrow-size) + 16px);padding-bottom:0;scrollbar-width:none}
+  .retouch-strip::-webkit-scrollbar {display:none}
 }
 .retouch img {background-color:#fff}
 

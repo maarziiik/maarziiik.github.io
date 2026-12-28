@@ -1,5 +1,5 @@
 import { lab, labSections, type Study } from "../data/lab";
-import { useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { useViewer } from "./Viewer";
 import { NotaPreview } from "./Nota";
 import { img } from "../data/projects";
@@ -80,11 +80,11 @@ function Retouch() {
         <button onClick={()=>show(index+1)} aria-label="Следующая пара">→</button>
       </div>}
     </div>
-    <div className="comparison-stage">
+    <div className="comparison-stage" style={{"--ratio":item.ratio} as CSSProperties}>
     {paired ? <div className="compare pair-view">
       <button onClick={()=>zoom(0)}><img src={img(item.before)} alt={item.title+" до ретуши"}/></button>
       <button onClick={()=>zoom(1)}><img src={img(item.after)} alt={item.title+" после ретуши"}/></button>
-    </div> : <div className="compare" key={item.before} style={{aspectRatio:String(item.ratio),width:"min(100%, "+(item.ratio*54)+"svh)"}}>
+    </div> : <div className="compare" key={item.before}>
       <img src={img(item.before)} alt={item.title+" до ретуши"}/>
       <img src={img(item.after)} alt={item.title+" после ретуши"} style={{clipPath:"inset(0 0 0 "+split+"%)"}}/>
       {split>0 && split<100 && <span className="divider" aria-hidden="true" style={{left:split+"%"}}/>}

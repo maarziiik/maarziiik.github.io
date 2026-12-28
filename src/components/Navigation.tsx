@@ -99,8 +99,8 @@ export function Navigation({ detail }: { detail: boolean }) {
                 {!nota.hidden && <div className="study-menu"
                   onPointerEnter={e => { if (e.pointerType === "mouse") expand(true); }}
                   onPointerLeave={e => { if (e.pointerType === "mouse" && !e.currentTarget.matches(":focus-within")) expand(false); }}>
-                  <a href={home + "#frame-projects"} onFocus={() => expand(true)}>Проекты ↓</a>
-                  <button type="button" aria-expanded={expanded} aria-label="Список проектов"
+                  <a href={home + "#frame-projects"} onFocus={() => expand(true)}>Интересное ↓</a>
+                  <button type="button" aria-expanded={expanded} aria-label="Интересное — список проектов"
                     onClick={() => expand(!expanded)}>{expanded ? "−" : "+"}</button>
                   {expanded && <div className="study-links">
                     {studies.map(item => <a key={item.id} href={"?project=" + item.id}>{item.name}<i className="out" /></a>)}
