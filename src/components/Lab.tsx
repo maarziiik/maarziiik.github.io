@@ -20,7 +20,7 @@ type Pair = Extract<Study,{kind:"retouch"}>;
 const pairs = lab.filter((item):item is Pair => item.approved && item.kind==="retouch");
 const brands = [...new Set(pairs.map(item=>item.brand))];
 const others = lab.filter((item):item is Exclude<Study,Pair>=>item.approved && item.kind!=="retouch");
-const initialSplit = 40;
+const initialSplit = 50;
 
 function Retouch() {
   const [brand, setBrand] = useState(brands[0]);
@@ -36,14 +36,17 @@ function Retouch() {
       list.scrollLeft=x-(list.clientWidth-active.offsetWidth)/2;
   },[brand,index]);
   const [split, setSplit] = useState(initialSplit);
-  const [paired,setPaired] = useState(true);
+  const [paired,setPaired] = useState(false);
   const item = series[index];
+  useLayoutEffect(()=>{
+    setPaired(false);
+    setSplit(initialSplit);
+  },[item.before,item.after]);
   const open = useViewer();
   const zoom = (side:number) => open([item.before,item.after].map((key,i)=>({
         key,alt:item.title,title:item.brand+" · "+(i?"После":"До")})),side);
   function show(next:number) {
     select((next+series.length)%series.length);
-    setSplit(value=>value===0 || value===100 ? value : initialSplit);
   }
   useLayoutEffect(()=>{
     function navigate(event:KeyboardEvent) {
@@ -61,7 +64,6 @@ function Retouch() {
       event.preventDefault();
       const direction=event.key==="ArrowRight"?1:-1;
       select(current=>(current+direction+series.length)%series.length);
-      setSplit(value=>value===0 || value===100 ? value : initialSplit);
     }
     window.addEventListener("keydown",navigate);
     return ()=>window.removeEventListener("keydown",navigate);
