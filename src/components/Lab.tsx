@@ -148,16 +148,8 @@ export function Lab({page}:{page:{hash:string}}) {
     if(page.hash==="#lab-retouch" || page.hash==="#lab-concepts")
       setRetouch(page.hash==="#lab-retouch");
   },[page]);
-  const panel = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const node = panel.current!;
-    const size = new ResizeObserver(() =>
-      node.style.setProperty("--lab-height", node.offsetHeight + "px"));
-    size.observe(node);
-    return () => size.disconnect();
-  }, []);
   return (
-    <section id="lab" ref={panel}>
+    <section id="lab">
       <h2>Дизайн-лаборатория</h2>
       <div className="lab-copy"><p><strong>Творческие эксперименты за пределами коммерческих проектов</strong></p><p>Исследую визуальные приёмы, экспериментирую с нейросетями, ретушью, анимацией и графикой. Осваиваю новые инструменты и форматы, которые затем применяю в коммерческих задачах</p></div>
       <div className="experiments" id="lab-preview">

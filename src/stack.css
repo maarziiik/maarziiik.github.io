@@ -10,22 +10,28 @@
     from {opacity:0;translate:0 24px}
     to {opacity:1;translate:none}
   }
+  main:not(.static-view) .frame {margin-bottom:-100svh;--overlap:100svh}
+  main:not(.static-view) .frame::after {content:"";height:var(--overlap);display:block}
+  main:not(.static-view) .frame>section {
+    position:sticky;top:min(0px,calc(100svh - var(--panel-height,100svh)));
+  }
+}
+.deck {isolation:isolate}
+.deck .info,.deck .extra {animation:none;position:static}
+@media (max-width:759px), (max-height:539px) {
+  .deck .frame>section:not(.hero) {
+    background:var(--paper);margin:0;padding-inline:var(--edge);
+    padding-top:calc(var(--bar) + 3.54svh * var(--block-space));
+  }
+  .deck .frame {scroll-margin-top:0}
 }
 @media (min-width:760px) and (min-height:540px) {
-  /* Reserve space for the overlap without forcing short projects to fill the screen. */
-  @media (prefers-reduced-motion:no-preference) {
-    main:not(.static-view) .frame {margin-bottom:-100svh;--overlap:100svh}
-    main:not(.static-view) .frame::after {content:"";height:var(--overlap);display:block}
-    main:not(.static-view) .frame>section {position:sticky;top:0}
-  }
   .deck {
-    isolation:isolate;
     --work-gap:min(1vw,1.7svh);
     --work-inset:calc(clamp(24px,3.54svh,50px) * var(--block-space));
     --work-height:max(38vw,410px);
   }
   .deck .hero {min-height:0}
-  .deck .info,.deck .extra {animation:none;position:static}
   .deck .frame>section:not(.hero) {
     background:var(--paper);margin:0;
     min-height:calc(var(--bar) + (1 + var(--bottom-factor)) * var(--work-inset) + var(--work-height));
@@ -224,7 +230,7 @@
 #projects #nota .nota-preview {
   /* The large 4:5 image matches the two smaller images plus their gap. */
   --gap:clamp(7px,1vw,18px);
-  display:grid;gap:var(--gap);grid-template-columns:calc(66.66667% - .4 * var(--gap)) minmax(0,1fr);
+  display:grid;gap:var(--gap);grid-template-columns:calc(50% - .6 * var(--gap)) repeat(2,minmax(0,1fr));
   width:100%;grid-area:1/2/3/3;
 }
 #projects #nota .nota-preview img {width:100%;height:auto;min-width:0;min-height:0;max-height:none;object-fit:contain;object-position:center}
@@ -233,19 +239,9 @@
   #projects #nota>a,#projects #nota>.nota-preview {width:100%}
   #projects #nota .nota-preview {
     --gap:var(--work-gap);
-    grid-template-columns:calc(50% - .6 * var(--gap)) repeat(2,minmax(0,1fr));
   }
 }
 .static-view #projects:has(details[open]) .nota-preview {max-width:560px}
-
-@media (max-width:759px), (max-height:539px) {
-  .nota-preview .wide-shot {display:none}
-}
-@media(min-width:760px) and (min-height:540px) and (min-aspect-ratio:19/10) {
-  /* On low screens a tall panel must scroll past the header before the next covers it. */
-  main:not(.static-view) .frame:not(:has(.hero)) {--overlap:0px;margin-bottom:0}
-  main:not(.static-view) .frame:not(:has(.hero))>section {position:relative}
-}
 
 /* Ряд растёт по самому высокому проекту, включая ленту. */
 main:not(.static-view) .restaurants {
@@ -284,11 +280,6 @@ main:not(.static-view) .restaurants .case:not(#lampochka) {align-content:stretch
 
 #about {margin:0;padding-inline:var(--edge);padding-top:calc(var(--bar) + 3.54svh * var(--block-space));scroll-margin-top:0}
 #about .biography {inset-inline:var(--edge)}
-@media(prefers-reduced-motion:no-preference) {
-  main:not(.static-view) #frame-lab {margin-bottom:-100svh}
-  main:not(.static-view) #frame-lab::after {display:block;content:"";height:100svh}
-  main:not(.static-view) #lab {position:sticky;top:min(0px,calc(100svh - var(--lab-height,100svh)));background:var(--paper)}
-}
 @media(min-width:760px) {
   #lampochka .upcoming {display:none}
 }

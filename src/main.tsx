@@ -33,6 +33,20 @@ function App() {
   useTypography();
   useBiographyLayout(project);
 
+  // Let tall panels scroll to their last row before the next panel covers them.
+  useLayoutEffect(() => {
+    if (project) return;
+    const panels = document.querySelectorAll<HTMLElement>(".deck .frame > section");
+    const observer = new ResizeObserver(entries => {
+      for (const {target} of entries) {
+        const panel = target as HTMLElement;
+        panel.style.setProperty("--panel-height", panel.offsetHeight + "px");
+      }
+    });
+    panels.forEach(panel => observer.observe(panel));
+    return () => observer.disconnect();
+  }, [project]);
+
   function navigate(event:MouseEvent<HTMLElement>) {
     if(event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
     const link=(event.target as Element).closest("a");

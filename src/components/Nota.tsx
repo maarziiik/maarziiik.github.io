@@ -13,7 +13,7 @@ export function NotaPreview() {
   return (
     <figure id="nota">
       <div className="nota-preview">
-        {nota.art.map((key,i)=><a key={key} className={i===2||i===4?"wide-shot":""} data-nota={key==="nota-40"?"pasta":"menu"} href={linkFor(nota)}>
+        {nota.art.map(key=><a key={key} data-nota={key==="nota-40"?"pasta":"menu"} href={linkFor(nota)}>
           <img src={img(key)} alt={labels[key]}/>
         </a>)}
       </div>

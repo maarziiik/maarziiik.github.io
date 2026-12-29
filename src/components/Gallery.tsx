@@ -20,9 +20,6 @@ const layout = [
   [1, 2, 99, 41, 19, 0.65, 100, 55, 26],
   [4, 1, 13, 61, 8, 0.53, 12, 43, 14],
 ].filter(([j,k])=>brands[j]?.art[k]);
-// Keep the flying cover matched to the first visible case when projects move.
-const firstSlot=layout.findIndex(([j,k])=>brands[j]===projects[0] && k===0);
-if(firstSlot>0) [layout[0],layout[firstSlot]]=[layout[firstSlot],layout[0]];
 export function Gallery() {
   const ref = useRef<HTMLDivElement>(null);
   const [hello, greet] = useState(false);
@@ -39,10 +36,9 @@ export function Gallery() {
   useLayoutEffect(() => {
     const root = ref.current!,
       hero = root.parentElement!,
-      target = document.querySelector<HTMLElement>(".restaurants .cover"),
       intro = hero.querySelector<HTMLElement>(".intro")!,
       portrait = root.querySelector<HTMLButtonElement>(".portrait")!;
-    if (!target || !layout.length) return;
+    if (!layout.length) return;
     const items = Array.from(root.querySelectorAll("a")).map((el, i) => ({
       phase: (layout[i][2] - 50) * -0.001,
       el,
@@ -71,18 +67,11 @@ export function Gallery() {
       photoRadius = 0,
       top = 0,
       bottom = 0;
-    const stacked = matchMedia("(min-width:760px) and (min-height:540px) and (prefers-reduced-motion:no-preference)");
-    let destX = 0,
-      destY = 0,
-      destWidth = 0,
-      progress = 0,
-      dirty = true;
+    let dirty = true;
     const clamp = (n: number) => Math.max(0, Math.min(1, n));
-    const smooth = (p: number) => p * p * (3 - 2 * p);
     function measure() {
       dirty = false;
-      const box = root.getBoundingClientRect(),
-        to = target!.getBoundingClientRect();
+      const box = root.getBoundingClientRect();
       const oldWidth = width,
         oldHeight = height;
       width = hero.offsetWidth;
@@ -97,9 +86,6 @@ export function Gallery() {
       const zone = height - intro.offsetTop + Math.min(44, width * 0.038);
       bottom = intro.offsetTop - 12;
       top = document.querySelector("header")!.offsetHeight + 6;
-      destX = to.left + to.width / 2;
-      destY = to.top + scrollY + to.height / 2;
-      destWidth = to.width;
       const origin = box.top - hero.getBoundingClientRect().top;
       photoX = box.left + portrait.offsetLeft;
       photoY = origin + portrait.offsetTop;
@@ -125,34 +111,12 @@ export function Gallery() {
       frame = 0;
       if (dirty) measure();
       const quiet = reduced.matches;
-      const scroll = stacked.matches ? 0 : Math.max(0, window.scrollY);
-      if (stacked.matches) {
-        progress = 0;
-        target!.style.visibility = "";
-      }
-      if (stacked.matches && window.scrollY >= height) {
+      if (window.scrollY >= height) {
         last = 0;
         return;
       }
       const dt = last ? Math.max(0, Math.min(48, t - last)) : 16.67;
-      const raw = quiet ? 0 : clamp(scroll / Math.max(1, height - top));
-      progress =
-        quiet || !last || scroll > height + innerHeight
-          ? raw
-          : progress + (raw - progress) * (1 - Math.exp(-dt / m.scrollMs));
-      if (Math.abs(progress - raw) < 0.0005) progress = raw;
       last = t;
-      const z = smooth(progress);
-      const fade = 1 - smooth(clamp(Math.max(progress, raw) / 0.36));
-      hero.style.setProperty("--fade", String(fade));
-      root.style.pointerEvents = fade < 0.05 ? "none" : "";
-      if (portrait.disabled !== (fade < 0.05)) portrait.disabled = fade < 0.05;
-      if (fade < 0.05) portrait.style.pointerEvents = "none";
-      else portrait.style.pointerEvents = "";
-      const landed = quiet || progress === 1;
-      target!.style.visibility = stacked.matches || landed ? "" : "hidden";
-      items[0].el.style.opacity = !quiet && landed ? "0" : "1";
-      if (!quiet && landed) return;
       const attention = quiet
         ? 0
         : Math.exp(-Math.max(0, t - moved - 90) / m.returnMs);
@@ -165,7 +129,7 @@ export function Gallery() {
         n.w += (n.width - n.w) * adjust;
         // A shared period keeps the wave coherent. Depth changes the radius.
         const span = Math.min(width * 0.21, (bottom - top) * 0.46, m.travel);
-        if (!quiet && !progress && !scroll) {
+        if (!quiet) {
           n.phase = (n.phase + dt / (1000 * m.cycle)) % 1;
         }
         const angle = n.phase * 2 * Math.PI;
@@ -176,42 +140,31 @@ export function Gallery() {
         const centerY = Math.max(top + n.height / 2 + rise,
           Math.min(bottom - n.height / 2 - rise, n.y));
         // Steer the whole composition without collapsing the gaps between cards.
-        const steering = beePoint.active && !quiet ? fade : 0;
+        const steering = beePoint.active && !quiet ? 1 : 0;
         const follow = quiet ? 1 : 1 - Math.exp(-dt * (0.65 + 0.65 * depth) / m.followMs);
         n.pull += (steering - n.pull) * follow;
         const strength = steering * m.attraction * (0.48 + 0.52 * depth);
         n.dx += ((beePoint.x - centerX) * strength - n.dx) * follow;
-        n.dy += ((beePoint.y + scroll - centerY) * strength - n.dy) * follow;
+        n.dy += ((beePoint.y - centerY) * strength - n.dy) * follow;
         const wave = 1 - 0.78 * n.pull;
         const offsetX = quiet ? 0 : centerX - n.x + wave * radius * Math.sin(angle) + n.dx;
         const offsetY = quiet ? 0 : centerY - n.y + wave * rise * Math.sin(angle - m.turn) + n.dy;
-        const zoom = i ? 1 + 0.35 * z * depth : 1;
-        const scale =
-          (i ? n.w * zoom : n.w + (destWidth - n.w) * z) / Math.max(1, n.width);
-        const x =
-          n.x +
-          offsetX * (1 - z) +
-          (i ? span * z * depth : (destX - n.x) * z);
-        let y =
-          n.y +
-          offsetY * (1 - z) +
-          (i ? span * m.slope * z * depth : (destY - n.y) * z);
-        if (fade > 0 || i > 0) {
-          const half = (n.height * scale) / 2;
-          y = Math.max(top + half, Math.min(bottom - half, y));
-        }
+        const scale = n.w / Math.max(1, n.width);
+        const x = n.x + offsetX;
+        const half = n.height * scale / 2;
+        const y = Math.max(top + half, Math.min(bottom - half, n.y + offsetY));
         // Shift the resting orbit six pixels inward on desktop.
-        const inset = width >= 760 ? 6 * Math.sign(width / 2 - n.left) * (1 - z) : 0;
+        const inset = width >= 760 ? 6 * Math.sign(width / 2 - n.left) : 0;
         n.el.style.transform = quiet
           ? `translate(calc(-50% + ${inset}px),-50%)`
           : `translate(-50%,-50%) translate3d(${x - n.left + inset}px,${y - n.top}px,0) scale(${scale})`;
       }
       const near = clamp(
-        1 - Math.hypot(mx - photoX, my + scroll - photoY) / photoRadius,
+        1 - Math.hypot(mx - photoX, my - photoY) / photoRadius,
       );
-      const amount = near * attention * (1 - z);
+      const amount = near * attention;
       px += (((mx - photoX) / photoRadius) * amount - px) * ease;
-      py += (((my + scroll - photoY) / photoRadius) * amount - py) * ease;
+      py += (((my - photoY) / photoRadius) * amount - py) * ease;
       portrait.style.transform = `translate(-50%,-50%) translate3d(${px * 17}px,${py * 13}px,0) rotate(${px * 5}deg)`;
       if (!quiet) start();
     }
@@ -232,7 +185,7 @@ export function Gallery() {
       moved = -Infinity;
     }
     const observer = new ResizeObserver(resize);
-    [hero, root, target, intro, portrait, ...items.map((n) => n.el)].forEach(
+    [hero, root, intro, portrait, ...items.map((n) => n.el)].forEach(
       (el) => observer.observe(el),
     );
     render(performance.now());

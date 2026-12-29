@@ -7,7 +7,6 @@ export const motion = {
   turn: 0.66,
   cycle: 21,
   returnMs: 480,
-  scrollMs: 68,
   resizeMs: 95,
   marquee: 27,
 };
