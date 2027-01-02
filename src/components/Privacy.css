@@ -1,18 +1,38 @@
 #analytics {
-  position:fixed;inset:auto var(--edge) max(16px,env(safe-area-inset-bottom)) auto;
-  box-sizing:border-box;width:min(410px,calc(100% - 2 * var(--edge)));
-  max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;
-  margin:0;padding:20px;border:1px solid var(--ink);
-  color:var(--ink);background:var(--paper);font:500 15px/1.35 var(--font);letter-spacing:-.025em;
+  position:fixed;inset:var(--bar) 0 auto;z-index:29;
+  width:100%;max-width:none;max-height:calc(100dvh - var(--bar) - 12px);
+  overflow:auto;overscroll-behavior:contain;
+  margin:0;padding:14px var(--edge) 16px;border:0;border-bottom:1px solid var(--line);
+  background:var(--paper);color:var(--ink);
+  font:500 15px/1.32 var(--font);letter-spacing:-.025em;
 }
-#analytics::backdrop {background:rgb(0 0 0 / .09);cursor:default}
-#analytics h2 {outline:none;font-size:22px;letter-spacing:-.045em;line-height:1.1;margin:0}
-#analytics p {margin:12px 0}
-#analytics summary,#analytics a {cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
-#analytics>div {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-#analytics button {min-height:44px;border:1px solid}
+#analytics[open] {display:flex;align-items:center;justify-content:space-between;gap:20px}
+#analytics::backdrop {background:rgb(0 0 0 / .08);cursor:default}
+#analytics h2 {outline:none;font-size:20px;letter-spacing:-.045em;line-height:1.12;margin:0 0 5px}
+#analytics .invitation {max-width:760px}
+#analytics p {margin:0}
+#analytics details {margin-top:5px;font-size:14px}
+#analytics details p {margin:10px 0}
+#analytics summary,#analytics a {width:fit-content;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+#analytics summary {list-style:none}
+#analytics summary::-webkit-details-marker {display:none}
+#analytics .decisions {display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-shrink:0}
+#analytics button {min-height:44px;padding:0 16px;border:1px solid}
 #analytics button:hover {background:var(--ink);color:var(--paper);text-decoration:none}
 #contact-links .privacy-open {display:block;text-align:left;min-height:40px;border-top:1px solid var(--line);width:100%}
-html:has(#analytics[open]) .cursor {display:none!important}
-html body #analytics[open],html body #analytics[open] * {cursor:auto!important}
-html body #analytics[open] :is(button,summary,a) {cursor:pointer!important}
+html:has(#analytics:modal) .cursor {display:none!important}
+html body #analytics:modal,html body #analytics:modal * {cursor:auto!important}
+html body #analytics:modal :is(button,summary,a) {cursor:pointer!important}
+@media(max-width:800px),(max-height:500px){
+  #analytics[open] {display:block;padding-block:10px 14px;font-size:14px}
+  #analytics .decisions {margin-top:12px}
+  #analytics button {padding:0 6px}
+}
+
+/* Keep the portrait below the invitation without changing the intro or scroll anchors. */
+main:has(#analytics[open]:not(:modal)) .hero .space {
+  top:calc(var(--bar) + var(--invite-height,0px) + 10px);
+}
+main:has(#analytics[open]:not(:modal)) .hero {
+  min-height:max(var(--hero-min),calc(var(--bar) + var(--invite-height,0px) + 410px));
+}
