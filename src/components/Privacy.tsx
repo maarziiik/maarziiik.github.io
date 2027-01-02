@@ -17,29 +17,38 @@ export function Privacy({project}:{project:string|null}) {
     reserve();
     const observer = new ResizeObserver(reserve);
     observer.observe(panel);
-    const startY = window.scrollY;
+    const details = panel.querySelector("details")!;
+    let remaining = 20_000;
+    let started = 0;
+    let timer: number | undefined;
     function dismiss() {
       if (panel.open && !panel.matches(":modal")) panel.close();
     }
-    function scroll() {
-      if (Math.abs(window.scrollY - startY) > 60 && !panel.querySelector("details[open]")) dismiss();
-    }
-    function outside(e:Event) {
-      if (!panel.contains(e.target as Node)) dismiss();
+    function updateTimer() {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+        remaining -= performance.now() - started;
+      }
+      if (!panel.open || panel.matches(":modal") || document.hidden || details.open) return;
+      started = performance.now();
+      timer = window.setTimeout(dismiss, remaining);
     }
     function escape(e:KeyboardEvent) {
       if (e.key === "Escape") dismiss();
     }
-    window.addEventListener("scroll",scroll,{passive:true});
-    document.addEventListener("pointerdown",outside,true);
-    document.addEventListener("focusin",outside);
+    updateTimer();
+    panel.addEventListener("close", updateTimer);
+    details.addEventListener("toggle", updateTimer);
+    document.addEventListener("visibilitychange",updateTimer);
     document.addEventListener("keydown",escape);
     return () => {
+      clearTimeout(timer);
       observer.disconnect();
       root.style.removeProperty("--invite-height");
-      window.removeEventListener("scroll",scroll);
-      document.removeEventListener("pointerdown",outside,true);
-      document.removeEventListener("focusin",outside);
+      panel.removeEventListener("close",updateTimer);
+      details.removeEventListener("toggle",updateTimer);
+      document.removeEventListener("visibilitychange",updateTimer);
       document.removeEventListener("keydown",escape);
     };
   }, []);
@@ -66,5 +75,8 @@ export function Privacy({project}:{project:string|null}) {
     </div>
     <div className="decisions"><button onClick={()=>decide(false)}>Нет, спасибо</button>
     <button onClick={()=>decide(true)}>Разрешить</button></div>
+    <button className="dismiss" aria-label="Закрыть без изменения настроек" onClick={()=>dialog.current?.close()}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="currentColor" strokeWidth="1.5"/></svg>
+    </button>
   </dialog>;
 }

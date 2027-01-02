@@ -86,7 +86,7 @@ export function Gallery() {
       const zone = height - intro.offsetTop + Math.min(44, width * 0.038);
       bottom = intro.offsetTop - 12;
       top = document.querySelector("header")!.offsetHeight + 6;
-      if (document.querySelector("#analytics[open]:not(:modal)"))
+      if (width < 760 && document.querySelector("#analytics[open]:not(:modal)"))
         top = Math.max(top, box.top - hero.getBoundingClientRect().top);
       const origin = box.top - hero.getBoundingClientRect().top;
       photoX = box.left + portrait.offsetLeft;

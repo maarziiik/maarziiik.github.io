@@ -145,8 +145,11 @@ export function Navigation({ detail }: { detail: boolean }) {
                 </a>
               ))}
               <a href={home+"#contacts"}>Все контакты ↓</a>
-              <button type="button" className="privacy-open" onClick={()=>
-                document.querySelector<HTMLDialogElement>("#analytics")?.showModal()}>Аналитика сайта</button>
+              <button type="button" className="privacy-open" onClick={()=>{
+                const panel = document.querySelector<HTMLDialogElement>("#analytics");
+                if (panel?.open) panel.close();
+                panel?.showModal();
+              }}>Аналитика сайта</button>
             </div>}
           </div>
         </nav>
