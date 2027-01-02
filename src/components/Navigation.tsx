@@ -126,7 +126,7 @@ export function Navigation({ detail }: { detail: boolean }) {
             </div>}
           </div>
           <a href={home + "#about"}>Обо мне</a>
-          <a href={resumeUrl} target="_blank" rel="noopener noreferrer" data-resume="">
+          <a className="ym-disable-tracklink" href={resumeUrl} target="_blank" rel="noopener noreferrer" data-resume="">
             Резюме<i className="out" />
           </a>
           <div className="contact-menu" ref={contactMenu} onKeyDown={e=>{
@@ -139,12 +139,14 @@ export function Navigation({ detail }: { detail: boolean }) {
               onClick={()=>toggleContacts(!contacts)}>Контакты <span>{contacts?"−":"+"}</span></button>
             {contacts && <div className="menu" id="contact-links" onClick={()=>toggleContacts(false)}>
               {profile.links.map(([name,url])=>url && (
-                <a key={name} href={url} data-resume={url===resumeUrl?"":undefined}
+                <a className="ym-disable-tracklink" key={name} href={url} data-resume={url===resumeUrl?"":undefined}
                   target={url.startsWith("http")?"_blank":undefined} rel="noopener noreferrer">
                   {name}<i className="out"/>
                 </a>
               ))}
               <a href={home+"#contacts"}>Все контакты ↓</a>
+              <button type="button" className="privacy-open" onClick={()=>
+                document.querySelector<HTMLDialogElement>("#analytics")?.showModal()}>Аналитика сайта</button>
             </div>}
           </div>
         </nav>

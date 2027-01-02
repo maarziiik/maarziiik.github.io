@@ -1,0 +1,18 @@
+#analytics {
+  position:fixed;inset:auto var(--edge) max(16px,env(safe-area-inset-bottom)) auto;
+  box-sizing:border-box;width:min(410px,calc(100% - 2 * var(--edge)));
+  max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;
+  margin:0;padding:20px;border:1px solid var(--ink);
+  color:var(--ink);background:var(--paper);font:500 15px/1.35 var(--font);letter-spacing:-.025em;
+}
+#analytics::backdrop {background:rgb(0 0 0 / .09);cursor:default}
+#analytics h2 {outline:none;font-size:22px;letter-spacing:-.045em;line-height:1.1;margin:0}
+#analytics p {margin:12px 0}
+#analytics summary,#analytics a {cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+#analytics>div {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#analytics button {min-height:44px;border:1px solid}
+#analytics button:hover {background:var(--ink);color:var(--paper);text-decoration:none}
+#contact-links .privacy-open {display:block;text-align:left;min-height:40px;border-top:1px solid var(--line);width:100%}
+html:has(#analytics[open]) .cursor {display:none!important}
+html body #analytics[open],html body #analytics[open] * {cursor:auto!important}
+html body #analytics[open] :is(button,summary,a) {cursor:pointer!important}

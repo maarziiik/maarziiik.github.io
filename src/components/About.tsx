@@ -29,7 +29,7 @@ export function About() {
             <li>Цифровой дизайн, ТГУ (2024)</li>
             <li>Bang Bang Education, обучение до 2027 года</li>
           </ul>
-          <a className="under" href={resumeUrl} target="_blank" rel="noopener noreferrer" data-resume="">
+          <a className="under ym-disable-tracklink" href={resumeUrl} target="_blank" rel="noopener noreferrer" data-resume="">
             Открыть резюме (PDF)<i className="out" />
           </a>
         </div>
@@ -44,7 +44,7 @@ export function About() {
         <div>
           {profile.links.map(([label, url]) =>
             url ? (
-              <a key={label} href={url}
+              <a className="ym-disable-tracklink" key={label} href={url}
                 target={url.startsWith("https:") ? "_blank" : undefined}
                 rel={url.startsWith("https:") ? "noopener noreferrer" : undefined}
                 data-resume={url === resumeUrl ? "" : undefined}

@@ -15,6 +15,9 @@ import { Case } from "./components/Case";
 import { Lab, Studies } from "./components/Lab";
 import { About } from "./components/About";
 
+import { Privacy } from "./components/Privacy";
+import { contact } from "./analytics";
+
 const homeTitle = document.title;
 function route(url:URL) {
   const params = url.hash ? new URLSearchParams(url.hash.slice(1)) : url.searchParams;
@@ -94,7 +97,9 @@ function App() {
     return ()=>{stop();events.forEach(e=>window.removeEventListener(e,stop))};
   },[page]);
   return (
-    <main id="top" onClick={navigate}>
+    <main id="top" onClick={navigate}
+      onClickCapture={e=>contact(e.nativeEvent)} onAuxClickCapture={e=>contact(e.nativeEvent)}>
+      <Privacy project={project} />
       <Cursor />
       <Navigation key={project??"home"} detail={nota || index >= 0} />
       {nota ? <Nota /> : index >= 0 ? (
